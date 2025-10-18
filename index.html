@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portefeuille 👜</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    .app {
+      max-width: 900px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .wallet-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 15px;
+    }
+    .wallet-card {
+      background: #fafafa;
+      border-radius: 10px;
+      text-align: center;
+      padding: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .wallet-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .cart-list {
+      list-style: none;
+      padding: 0;
+    }
+    .cart-list li {
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Portefeuille 👜</h1>
+      <input type="text" id="search" placeholder="Search Wallet" />
+    </header>
+
+    <main>
+      <h2>👜 Wallet Collections 👜</h2>
+      <div class="wallet-list" id="walletList"></div>
+
+      <h2>🛒 Shopping Cart</h2>
+      <p id="emptyCart">Your cart is empty.</p>
+      <ul class="cart-list" id="cartList"></ul>
+      <h3>💰 Total: ₱<span id="total">0</span></h3>
+      <button id="checkout" style="display:none;">Checkout</button>
+    </main>
+  </div>
+
+  <script>
+    const wallets = [
+      { id: 1, name: "Ctrl P", price: 1099, img: "https://images.urbndata.com/is/image/UrbanOutfitters/49715600_001_b?$xlarge$&fit=constrain" },
+      { id: 2, name: "Send Money", price: 699, img: "https://tse4.mm.bing.net/th/id/OIP.i92v4AdJP6LfBQahypZcQAHaHa?cb=12&rs=1&pid=ImgDetMain" },
+      { id: 3, name: "Arep", price: 899, img: "https://cdn-images.farfetch-contents.com/16/35/16/78/16351678_31734986_480.jpg" },
+      { id: 4, name: "Waley", price: 799, img: "https://tse4.mm.bing.net/th/id/OIP.OgOZ_ztjMjUotZtjV4yiWQHaHa?cb=12&rs=1&pid=ImgDetMain" },
+      { id: 5, name: "$", price: 999, img: "https://tse3.mm.bing.net/th/id/OIP.5J-DP1XU1lub4NJn8mnXDgHaFS?cb=12&rs=1&pid=ImgDetMain" },
+      { id: 6, name: "Coin", price: 1299, img: "https://tse3.mm.bing.net/th/id/OIP.y9xSw7o7qaHIg79kO1xHiAAAAA?cb=12&rs=1&pid=ImgDetMain" },
+    ];
+
+    let cart = [];
+
+    const walletList = document.getElementById("walletList");
+    const cartList = document.getElementById("cartList");
+    const totalElement = document.getElementById("total");
+    const checkoutButton = document.getElementById("checkout");
+    const emptyCart = document.getElementById("emptyCart");
+    const search = document.getElementById("search");
+
+    function renderWallets(filter = "") {
+      walletList.innerHTML = "";
+      const filtered = wallets.filter(wallet =>
+        wallet.name.toLowerCase().includes(filter.toLowerCase())
+      );
+      filtered.forEach(wallet => {
+        const card = document.createElement("div");
+        card.className = "wallet-card";
+        card.innerHTML = `
+          <img src="${wallet.img}" alt="${wallet.name}">
+          <h3>${wallet.name}</h3>
+          <p>₱${wallet.price}</p>
+          <button onclick="addToCart(${wallet.id})">Add to Cart</button>
+        `;
+        walletList.appendChild(card);
+      });
+    }
+
+    function renderCart() {
+      cartList.innerHTML = "";
+      if (cart.length === 0) {
+        emptyCart.style.display = "block";
+        checkoutButton.style.display = "none";
+      } else {
+        emptyCart.style.display = "none";
+        checkoutButton.style.display = "inline-block";
+      }
+
+      let total = 0;
+      cart.forEach((item, index) => {
+        total += item.price;
+        const li = document.createElement("li");
+        li.innerHTML = `${item.name} - ₱${item.price} 
+          <button onclick="removeFromCart(${index})">Remove</button>`;
+        cartList.appendChild(li);
+      });
+      totalElement.textContent = total;
+    }
+
+    function addToCart(id) {
+      const wallet = wallets.find(w => w.id === id);
+      if (wallet) {
+        cart.push(wallet);
+        renderCart();
+      }
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    checkoutButton.addEventListener("click", () => {
+      alert("Checkout Successful!");
+      cart = [];
+      renderCart();
+    });
+
+    search.addEventListener("input", (e) => {
+      renderWallets(e.target.value);
+    });
+
+    // Initial render
+    renderWallets();
+    renderCart();
+  </script>
+</body>
+</html>
